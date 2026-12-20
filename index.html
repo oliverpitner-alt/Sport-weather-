@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Sport počasí">
+<title>Sport počasí</title>
+<style>
+:root{color-scheme:light;--bg:#f2f2f7;--card:rgba(255,255,255,.82);--ink:#17171b;--muted:#777982;--blue:#2878e8;--line:rgba(60,60,67,.12);--shadow:0 8px 28px rgba(30,40,60,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif;color:var(--ink);padding:env(safe-area-inset-top) 16px calc(28px + env(safe-area-inset-bottom));}
+main{max-width:520px;margin:0 auto}.top{display:flex;justify-content:space-between;align-items:center;padding:18px 2px 14px}.eyebrow{font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.2px}.loc{font-size:14px;font-weight:600;margin-top:3px}.round{border:0;background:#fff;border-radius:50%;width:40px;height:40px;font-size:18px;box-shadow:var(--shadow)}
+.card{background:var(--card);border:1px solid rgba(255,255,255,.8);border-radius:25px;padding:20px;margin-bottom:14px;box-shadow:var(--shadow);backdrop-filter:blur(20px)}
+.weather{background:linear-gradient(145deg,#dcecff,#eef5ff 58%,#fff);position:relative;overflow:hidden}.weather:after{content:"";position:absolute;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.38);right:-65px;top:-75px}
+.weather-head{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}.weather-icon{font-size:44px}.temp{font-size:66px;letter-spacing:-4px;font-weight:300;line-height:1;margin:13px 0 2px}.desc{font-size:18px;font-weight:600}.feels{font-size:14px;color:#58677c;margin-top:4px}.highlow{font-size:13px;color:#58677c;margin-top:10px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px;position:relative;z-index:1}.metric{background:rgba(255,255,255,.55);border-radius:15px;padding:11px 9px}.metric .k{font-size:11px;color:#647187}.metric .v{font-size:16px;font-weight:650;margin-top:5px}
+.section-title{font-size:19px;font-weight:700;letter-spacing:-.3px;margin:4px 2px 12px}.activity-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.activity{border:0;border-radius:20px;background:#fff;padding:17px 15px;text-align:left;box-shadow:var(--shadow);color:var(--ink);min-height:110px}.activity:active{transform:scale(.98)}.activity .ico{font-size:25px}.activity .name{font-size:17px;font-weight:700;margin-top:12px}.activity .sub{font-size:12px;color:var(--muted);margin-top:3px}
+.advice{display:none}.advice.show{display:block}.advice h2{font-size:19px;margin:0 0 5px}.advice p{font-size:14px;color:var(--muted);margin:0 0 14px;line-height:1.45}.items{display:grid;gap:10px}.item{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4}.tick{width:23px;height:23px;border-radius:50%;background:#e8f2ff;color:#2673d9;display:grid;place-items:center;flex:none;font-size:13px;font-weight:700}.chat{width:100%;border:0;border-radius:15px;background:#1677ed;color:white;padding:15px;font-size:15px;font-weight:650;margin-top:17px}.note{font-size:11px;color:var(--muted);text-align:center;line-height:1.4;margin:16px 8px}.status{font-size:12px;color:var(--muted);margin:0 2px 12px}.error{color:#b42318;font-size:13px;line-height:1.4}.refresh{font-size:13px;color:var(--blue);background:none;border:0;padding:0;font-weight:600}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#090a0d;--card:rgba(29,30,35,.88);--ink:#f5f5f7;--muted:#a0a1a8;--line:rgba(255,255,255,.1);--shadow:0 8px 28px rgba(0,0,0,.2)}.weather{background:linear-gradient(145deg,#18385c,#202d43 58%,#25262c)}.weather:after{background:rgba(255,255,255,.06)}.feels,.highlow{color:#c2d0e3}.metric{background:rgba(255,255,255,.08)}.metric .k{color:#b7c3d4}.activity{background:#1d1e23}.tick{background:#18365c;color:#8fc0ff}.chat{background:#0a84ff}.round{background:#25262c;color:white}}
+</style>
+</head>
+<body>
+<main>
+ <header class="top">
+  <div><div class="eyebrow">SPORT WEATHER</div><div class="loc" id="location">Zjišťuji polohu…</div></div>
+  <button class="round" id="refresh" aria-label="Obnovit počasí">↻</button>
+ </header>
+ <section class="card weather">
+  <div class="weather-head"><div class="eyebrow" id="day">AKTUÁLNÍ POČASÍ</div><div class="weather-icon" id="icon">🌤️</div></div>
+  <div class="temp" id="temp">--°</div><div class="desc" id="description">Načítám počasí…</div>
+  <div class="feels" id="feels">Pocitově --°</div><div class="highlow" id="highlow">Dnes --° / --°</div>
+  <div class="metrics">
+   <div class="metric"><div class="k">Vítr</div><div class="v" id="wind">-- km/h</div></div>
+   <div class="metric"><div class="k">Srážky</div><div class="v" id="rain">-- %</div></div>
+   <div class="metric"><div class="k">Vlhkost</div><div class="v" id="humidity">-- %</div></div>
+  </div>
+ </section>
+ <div class="status" id="updated">Počasí se načítá z Open-Meteo…</div>
+ <div class="section-title">Na jakou aktivitu se chystáš?</div>
+ <div class="activity-grid">
+  <button class="activity" data-activity="bike"><div class="ico">🚴</div><div class="name">Kolo</div><div class="sub">Oblečení na vyjížďku</div></button>
+  <button class="activity" data-activity="run"><div class="ico">🏃</div><div class="name">Běh</div><div class="sub">Oblečení na běh</div></button>
+ </div>
+ <section class="card advice" id="advice">
+  <h2 id="adviceTitle">Doporučení</h2><p id="adviceIntro"></p>
+  <div class="items" id="items"></div>
+  <button class="chat" id="chat">Rozvést doporučení v ChatGPT ↗</button>
+ </section>
+ <p class="note">Doporučení berou v úvahu teplotu, pocitovou teplotu, vítr a srážky. Při změně počasí si výbavu znovu ověř.</p>
+ <div id="error" class="error"></div>
+</main>
+<script>
+let weather=null, place="Tvoje poloha", selected="";
+const $=id=>document.getElementById(id);
+function describe(code){if(code===0)return ["Jasno","☀️"];if([1,2].includes(code))return ["Polojasno","🌤️"];if(code===3)return ["Zataženo","☁️"];if([45,48].includes(code))return ["Mlha","🌫️"];if([51,53,55,56,57].includes(code))return ["Mrholení","🌦️"];if([61,63,65,66,67,80,81,82].includes(code))return ["Déšť","🌧️"];if([71,73,75,77,85,86].includes(code))return ["Sníh","🌨️"];if([95,96,99].includes(code))return ["Bouřka","⛈️"];return ["Proměnlivo","🌥️"]}
+async function load(lat,lon,label){
+ try{
+  $("error").textContent="";
+  const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&hourly=precipitation_probability&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&timezone=auto`;
+  const r=await fetch(url);if(!r.ok)throw Error("Počasí se nepodařilo načíst.");weather=await r.json();place=label||"Tvoje poloha";
+  const c=weather.current,d=weather.daily,[desc,ico]=describe(c.weather_code);
+  $("location").textContent=place;$("temp").textContent=Math.round(c.temperature_2m)+"°";$("description").textContent=desc;$("icon").textContent=ico;
+  $("feels").textContent=`Pocitově ${Math.round(c.apparent_temperature)} °C`;
+  $("highlow").textContent=`Dnes ${Math.round(weather.daily.temperature_2m_max[0])}° / ${Math.round(weather.daily.temperature_2m_min[0])}°`;
+  $("wind").textContent=Math.round(c.wind_speed_10m)+" km/h";$("rain").textContent=Math.round(Math.max(c.precipitation*10, weather.hourly.precipitation_probability[new Date().getHours()]||0))+" %";$("humidity").textContent=c.relative_humidity_2m+" %";
+  $("updated").textContent="Aktualizováno právě teď · "+new Date().toLocaleTimeString("cs-CZ",{hour:"2-digit",minute:"2-digit"});
+ }catch(e){$("error").textContent=e.message+" Zkus obnovit stránku.";$("location").textContent=label||"Počasí nedostupné"}
+}
+function locate(){if(!navigator.geolocation){$("error").textContent="Tento prohlížeč nepodporuje polohu.";return} $("location").textContent="Zjišťuji polohu…";navigator.geolocation.getCurrentPosition(async p=>{let lat=p.coords.latitude,lon=p.coords.longitude;await load(lat,lon,"Tvoje poloha");try{let r=await fetch(`https://geocoding-api.open-meteo.com/v1/reverse?latitude=${lat}&longitude=${lon}&language=cs&count=1`);let j=await r.json();if(j.results?.[0]){$("location").textContent=[j.results[0].name,j.results[0].admin1].filter(Boolean).join(", ");place=$("location").textContent}}catch{}},()=>{$("error").textContent="Povol polohu v nastavení Safari, aby se zobrazilo počasí u tebe.";$("location").textContent="Poloha není povolená"},{enableHighAccuracy:false,timeout:12000})}
+function recommendation(type){
+ if(!weather)return;let c=weather.current,t=c.apparent_temperature,w=c.wind_speed_10m,r=c.precipitation;
+ let list=[],intro="";
+ if(type==="bike"){
+  intro="Na kole pocítíš vítr výrazněji než při běhu. Vrstvi oblečení a chraň hlavně ruce a trup.";
+  if(t<0)list=["Zimní zateplená cyklistická bunda","Zimní dlouhé bib tights","Zateplené zimní rukavice a návleky na tretry","Čelenka nebo kukla pod helmu","Nákrčník a teplé ponožky"];
+  else if(t<6)list=["Zateplený dlouhý dres nebo zimní bunda","Zateplené dlouhé cyklistické kalhoty","Dlouhoprsté teplé rukavice","Návleky na tretry a čelenka","Lehká vrstva proti větru"];
+  else if(t<12)list=["Dlouhý dres nebo krátký dres s návleky na ruce","Vesta proti větru","Dlouhé kalhoty nebo návleky na kolena","Dlouhoprsté rukavice","Lehké návleky na tretry podle pocitu"];
+  else if(t<18)list=["Krátký dres a návleky na ruce podle větru","Lehká vesta do sjezdu","Kraťasy (případně návleky na kolena)","Lehké rukavice"];
+  else list=["Krátký prodyšný dres","Cyklistické kraťasy","Lehké rukavice podle preference","Opalovací krém při delší jízdě"];
+  if(w>25)list.push("Počítej s výrazným ochlazením ve sjezdech – přibal větruodolnou vrstvu");
+  if(r>0.1)list.push("Voděodolná bunda a případně ochrana brýlí; zvaž mokrý povrch");
+ }else{
+  intro="Při běhu se zahřeješ, takže se obvykle obleč o něco lehčeji, než by napovídala běžná procházka.";
+  if(t<0)list=["Termo běžecká vrstva s dlouhým rukávem","Zateplená běžecká bunda","Dlouhé běžecké legíny","Rukavice a čepice nebo nákrčník"];
+  else if(t<6)list=["Funkční dlouhý rukáv","Lehká běžecká bunda nebo vesta","Dlouhé legíny","Tenké rukavice a čelenka"];
+  else if(t<12)list=["Dlouhý funkční rukáv","Lehčí vesta nebo běžecká bunda podle větru","Dlouhé legíny nebo kraťasy podle tolerance","Tenké rukavice, pokud ti bývá zima"];
+  else if(t<18)list=["Tričko s krátkým nebo dlouhým rukávem","Kraťasy nebo lehké legíny","Lehká vrstva na začátek, pokud je větrno"];
+  else list=["Prodyšné tričko","Běžecké kraťasy","Kšiltovka a voda při delším běhu"];
+  if(w>25)list.push("Větruodolná vrstva, zejména na otevřených úsecích");
+  if(r>0.1)list.push("Lehká nepromokavá vrstva a boty s dobrou přilnavostí");
+ }
+ $("adviceTitle").textContent=type==="bike"?"🚴 Doporučení na kolo":"🏃 Doporučení na běh";
+ $("adviceIntro").textContent=intro+` Pocitově ${Math.round(t)} °C, vítr ${Math.round(w)} km/h.`;
+ $("items").innerHTML=list.map(x=>`<div class="item"><span class="tick">✓</span><span>${x}</span></div>`).join("");
+ $("advice").classList.add("show");selected=type;$("advice").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+document.querySelectorAll("[data-activity]").forEach(b=>b.addEventListener("click",()=>recommendation(b.dataset.activity)));
+$("refresh").addEventListener("click",locate);
+$("chat").addEventListener("click",()=>{if(!weather)return;let a=selected==="bike"?"cyklistiku na MTB":"běh";let c=weather.current;let prompt=`Pomoz mi podrobně vybrat oblečení na ${a}. Aktuální počasí: ${Math.round(c.temperature_2m)} °C, pocitově ${Math.round(c.apparent_temperature)} °C, vítr ${Math.round(c.wind_speed_10m)} km/h, srážky ${c.precipitation} mm, vlhkost ${c.relative_humidity_2m} %. Místo: ${place}. Zohledni vrstvení, intenzitu aktivity a riziko prochladnutí. Polož mi doplňující otázky, pokud potřebuješ znát délku a intenzitu aktivity.`;window.open("https://chatgpt.com/?q="+encodeURIComponent(prompt),"_blank")});
+locate();
+</script>
+</body></html>
